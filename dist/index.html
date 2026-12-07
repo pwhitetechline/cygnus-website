@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cygnus Software Solutions — Pragmatic Automation &amp; Revenue Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @layer base {
+      :root {
+        --bg-void: #04060d;
+        --bg-surface: #0b1020;
+        --bg-elevated: #111930;
+        --accent-cyan: #22d3ee;
+        --accent-indigo: #6366f1;
+        --accent-emerald: #10b981;
+        --text-primary: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-subtle: color-mix(in oklab, #94a3b8 18%, transparent);
+      }
+
+      html {
+        background-color: var(--bg-void);
+        color: var(--text-primary);
+        font-family: 'Inter', system-ui, sans-serif;
+        color-scheme: dark;
+      }
+
+      body {
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--accent-indigo) 18%, transparent), transparent),
+          radial-gradient(ellipse 60% 40% at 85% 30%, color-mix(in oklab, var(--accent-cyan) 10%, transparent), transparent),
+          var(--bg-void);
+      }
+    }
+
+    @property --glow-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes spin-glow {
+      to {
+        --glow-angle: 360deg;
+      }
+    }
+
+    @keyframes float-slow {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+      .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 2px;
+        width: 0%;
+        z-index: 60;
+        background: linear-gradient(90deg, var(--accent-cyan), var(--accent-indigo), var(--accent-emerald));
+        transition: width 80ms linear;
+      }
+
+      .glass-nav {
+        background: color-mix(in oklab, var(--bg-void) 74%, transparent);
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .hero-title {
+        font-family: 'Space Grotesk', 'Inter', sans-serif;
+        font-size: clamp(2.25rem, 5.4vw, 4.5rem);
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+      }
+
+      .section-title {
+        font-family: 'Space Grotesk', 'Inter', sans-serif;
+        font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+      }
+
+      .gradient-text {
+        background: linear-gradient(125deg, #ffffff 15%, #67e8f9 55%, #818cf8 95%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .bento-card {
+        container-type: inline-size;
+        position: relative;
+        background: linear-gradient(165deg, color-mix(in oklab, var(--bg-elevated) 75%, transparent), color-mix(in oklab, var(--bg-surface) 92%, transparent));
+        border: 1px solid var(--border-subtle);
+        border-radius: 1.25rem;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      }
+
+      .bento-card::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 1px;
+        background: conic-gradient(from var(--glow-angle), transparent 60%, color-mix(in oklab, var(--accent-cyan) 70%, transparent) 80%, color-mix(in oklab, var(--accent-indigo) 70%, transparent) 92%, transparent 100%);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+        animation: spin-glow 6s linear infinite;
+      }
+
+      .bento-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 45px -18px color-mix(in oklab, var(--accent-cyan) 22%, transparent);
+      }
+
+      .bento-card:hover::before {
+        opacity: 1;
+      }
+
+      @container (min-width: 440px) {
+        .bento-inner {
+          display: grid;
+          grid-template-columns: 1.25fr 0.9fr;
+          gap: 1.5rem;
+          align-items: center;
+        }
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        filter: blur(4px);
+        transition:
+          opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #22d3ee, #6366f1);
+        color: #030712;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+        box-shadow: 0 10px 30px -8px color-mix(in oklab, var(--accent-cyan) 55%, transparent);
+      }
+
+      .btn-ghost {
+        background: color-mix(in oklab, var(--bg-elevated) 70%, transparent);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .btn-ghost:hover {
+        background: color-mix(in oklab, var(--bg-elevated) 95%, transparent);
+        border-color: color-mix(in oklab, var(--accent-cyan) 45%, transparent);
+        transform: translateY(-1px);
+      }
+
+      input[type='range'].cygnus-range {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: color-mix(in oklab, #94a3b8 25%, transparent);
+        outline: none;
+      }
+
+      input[type='range'].cygnus-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #22d3ee, #6366f1);
+        border: 2px solid #04060d;
+        box-shadow: 0 0 14px color-mix(in oklab, var(--accent-cyan) 65%, transparent);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+
+      input[type='range'].cygnus-range::-webkit-slider-thumb:hover {
+        transform: scale(1.15);
+      }
+
+      .uplift-option:has(input:checked) {
+        border-color: var(--accent-cyan);
+        background: color-mix(in oklab, var(--accent-cyan) 12%, var(--bg-elevated));
+        box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent-cyan) 35%, transparent);
+      }
+
+      .float-badge {
+        animation: float-slow 5s ease-in-out infinite;
+      }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        transition: none;
+      }
+      .float-badge,
+      .bento-card::before {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="glass-nav fixed top-0 inset-x-0 z-50">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4" aria-label="Main navigation">
+      <a href="#hero" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-slate-900/90 border border-cyan-400/30 flex items-center justify-center shadow-lg shadow-cyan-500/10 group-hover:border-cyan-400/60 transition-colors">
+          <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.6" fill="currentColor" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+            <circle cx="12" cy="19.5" r="1.5" fill="currentColor" />
+            <circle cx="5" cy="10.5" r="1.5" fill="currentColor" />
+            <circle cx="19" cy="10.5" r="1.5" fill="currentColor" />
+            <path d="M12 5v14.5M5 10.5L12 12l7-1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="font-display font-semibold tracking-tight text-base sm:text-lg text-white">
+          Cygnus <span class="text-cyan-300 font-medium hidden sm:inline">Software Solutions</span>
+        </span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#approach" class="hover:text-cyan-300 transition-colors">Approach</a>
+        <a href="#solutions" class="hover:text-cyan-300 transition-colors">Solutions</a>
+        <a href="#roi-calculator" class="hover:text-cyan-300 transition-colors">ROI Calculator</a>
+        <a href="#process" class="hover:text-cyan-300 transition-colors">Process</a>
+        <a href="#contact" class="hover:text-cyan-300 transition-colors">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="nav-audit-btn" type="button" class="btn-primary text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">
+          Book Audit
+        </button>
+        <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-xl border border-slate-700/70 text-slate-300 hover:text-white hover:border-cyan-400/50" aria-label="Toggle navigation menu" aria-expanded="false">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 bg-slate-950/95 px-4 py-4 space-y-2">
+      <a href="#approach" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800/70">Approach</a>
+      <a href="#solutions" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800/70">Solutions</a>
+      <a href="#roi-calculator" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800/70">ROI Calculator</a>
+      <a href="#process" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800/70">Process</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800/70">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section with Three.js -->
+    <section id="hero" class="relative min-h-[92vh] flex items-center pt-24 pb-16 overflow-hidden">
+      <canvas id="cygnus-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-transparent to-[#04060d] pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="max-w-3xl">
+          <div class="float-badge inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-950/40 text-cyan-200 text-xs font-medium mb-6 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Pragmatic Automation &bull; Built for Measurable Margin
+          </div>
+
+          <h1 class="hero-title font-bold text-white mb-6">
+            Maximize Income.<br />
+            <span class="gradient-text">Automate Where It Makes Sense.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mb-8">
+            Cygnus Software Solutions engineers high-leverage automation that eliminates repetitive operational drag, accelerates revenue cycles, and protects human judgment where it matters most.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 mb-10">
+            <a href="#roi-calculator" class="btn-primary px-6 py-3.5 rounded-xl text-sm sm:text-base inline-flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+              Calculate Income Potential
+            </a>
+            <button id="hero-audit-btn" type="button" class="btn-ghost px-6 py-3.5 rounded-xl text-sm sm:text-base inline-flex items-center gap-2 cursor-pointer">
+              <span>Request Automation Audit</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-2xl border border-slate-800/90 bg-slate-950/75 backdrop-blur-md mb-10">
+            <span class="text-xs font-medium text-slate-400 px-2.5">3D Topology:</span>
+            <button type="button" data-scene-mode="constellation" class="scene-mode-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-cyan-400/20 text-cyan-200 border border-cyan-400/40 transition-all cursor-pointer">
+              Cygnus Matrix
+            </button>
+            <button type="button" data-scene-mode="stream" class="scene-mode-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white border border-transparent transition-all cursor-pointer">
+              Pipeline Flow
+            </button>
+            <button type="button" id="toggle-motion-btn" class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-cyan-200 inline-flex items-center gap-1.5 border border-slate-800 cursor-pointer" title="Pause or resume 3D animation">
+              <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+              <span>Pause</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
+            <div class="rounded-2xl border border-slate-800/80 bg-slate-950/65 backdrop-blur-md p-4">
+              <div class="text-2xl font-display font-bold text-cyan-300">3.8x</div>
+              <div class="text-xs text-slate-400 mt-0.5">Target First-Year ROI</div>
+            </div>
+            <div class="rounded-2xl border border-slate-800/80 bg-slate-950/65 backdrop-blur-md p-4">
+              <div class="text-2xl font-display font-bold text-emerald-400">40–75%</div>
+              <div class="text-xs text-slate-400 mt-0.5">Manual Ops Hours Reclaimed</div>
+            </div>
+            <div class="rounded-2xl border border-slate-800/80 bg-slate-950/65 backdrop-blur-md p-4">
+              <div class="text-2xl font-display font-bold text-indigo-300">2–6 Wks</div>
+              <div class="text-xs text-slate-400 mt-0.5">Production Deployment</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Philosophy / Approach Section -->
+    <section id="approach" class="py-20 sm:py-28 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-2xl mb-12">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300 mb-3">The Cygnus Principle</p>
+          <h2 class="section-title font-bold text-white mb-4">Automation is a scalpel, not a sledgehammer.</h2>
+          <p class="text-slate-300 text-base leading-relaxed">
+            Over-automating brittle workflows creates expensive maintenance traps. We map your unit economics first, then automate only the bottlenecks that directly unlock capacity, speed, and net income.
+          </p>
+        </div>
+
+        <div class="reveal">
+          <div class="inline-flex p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-8" role="tablist" aria-label="Automation fit comparison">
+            <button type="button" role="tab" aria-selected="true" data-fit-tab="automate" class="fit-tab px-4 py-2 rounded-lg text-sm font-medium bg-cyan-400/20 text-cyan-200 border border-cyan-400/40 transition-all cursor-pointer">
+              Where We Automate
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-fit-tab="human" class="fit-tab px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white border border-transparent transition-all cursor-pointer">
+              Where Humans Lead
+            </button>
+          </div>
+
+          <div id="fit-panel-automate" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bento-card p-6">
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 mb-4">
+                <i data-lucide="repeat" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-semibold text-lg text-white mb-2">High-Frequency Data Sync</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Eliminate copy-paste bridges between CRM, ERP, billing, and spreadsheets with fault-tolerant API pipelines.</p>
+            </div>
+            <div class="bento-card p-6">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 mb-4">
+                <i data-lucide="zap" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-semibold text-lg text-white mb-2">Speed-to-Lead &amp; Quoting</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Respond to inbound inquiries, enrich lead data, and generate accurate proposals in seconds instead of days.</p>
+            </div>
+            <div class="bento-card p-6">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 mb-4">
+                <i data-lucide="file-check-2" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-semibold text-lg text-white mb-2">Invoicing &amp; Reconciliation</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Automate purchase order matching, recurring billing triggers, and anomaly alerts before margin leaks happen.</p>
+            </div>
+          </div>
+
+          <div id="fit-panel-human" class="hidden grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bento-card p-6">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 mb-4">
+                <i data-lucide="handshake" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-semibold text-lg text-white mb-2">High-Trust Negotiations</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Key account relationships, custom deal structuring, and executive partnerships stay firmly human-led.</p>
+            </div>
+            <div class="bento-card p-6">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-4">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-semibold text-lg text-white mb-2">Edge-Case Exceptions</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Instead of brittle "auto-magic" guesses, our systems route ambiguous exceptions to your team with full context.</p>
+            </div>
+            <div class="bento-card p-6">
+              <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 mb-4">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-semibold text-lg text-white mb-2">Strategic Direction</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Your leadership sets pricing, positioning, and growth bets—backed by clean, automated real-time telemetry.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solutions Bento Grid -->
+    <section id="solutions" class="py-20 sm:py-28 border-t border-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div class="max-w-2xl">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300 mb-3">Core Capabilities</p>
+            <h2 class="section-title font-bold text-white">Engineered systems that pay for themselves.</h2>
+          </div>
+          <p class="text-sm text-slate-400 max-w-sm">Click any capability card to inspect the architecture and typical financial impact.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <article class="reveal bento-card lg:col-span-7 p-6 sm:p-8 cursor-pointer solution-card" data-solution="revenue">
+            <div class="bento-inner">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300 mb-3">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i> Revenue Acceleration
+                </span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Automated Lead &amp; Quote Pipelines</h3>
+                <p class="text-sm text-slate-300 leading-relaxed mb-5">
+                  Capture inbound demand, enrich firmographics, score intent, and dispatch tailored quotes automatically—shrinking response time from hours to under 60 seconds.
+                </p>
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
+                  Inspect Blueprint <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+              <div class="rounded-xl border border-slate-800/90 bg-slate-950/75 p-4 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between text-slate-300">
+                  <span>Inbound Webhook</span>
+                  <span class="text-emerald-400 font-mono">12ms</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full w-4/5 bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full"></div>
+                </div>
+                <div class="flex items-center justify-between text-slate-300">
+                  <span>CRM + Quote Sync</span>
+                  <span class="text-cyan-300 font-mono">100% Auto</span>
+                </div>
+                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-slate-400">
+                  <span>Avg. Close Lift</span>
+                  <span class="text-emerald-400 font-semibold">+18% – 28%</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="reveal bento-card lg:col-span-5 p-6 sm:p-8 cursor-pointer solution-card" data-solution="backoffice">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300 mb-3">
+              <i data-lucide="layers" class="w-4 h-4"></i> Margin Protection
+            </span>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Back-Office &amp; Billing Ops</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Connect Stripe, QuickBooks, Xero, or NetSuite with your operational tools. Automate invoicing, dunning, and payroll prep without manual spreadsheets.
+            </p>
+            <div class="flex items-center justify-between pt-4 border-t border-slate-800/80 text-xs">
+              <span class="text-slate-400">Error Rate Reduction</span>
+              <span class="text-emerald-300 font-semibold">~94% fewer errors</span>
+            </div>
+          </article>
+
+          <article class="reveal bento-card lg:col-span-5 p-6 sm:p-8 cursor-pointer solution-card" data-solution="apis">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 mb-3">
+              <i data-lucide="git-branch" class="w-4 h-4"></i> Custom Software
+            </span>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Legacy-to-Modern API Bridges</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Don't rip and replace software that works. We build clean middleware, webhooks, and custom internal portals that unify your existing stack.
+            </p>
+            <div class="flex items-center justify-between pt-4 border-t border-slate-800/80 text-xs">
+              <span class="text-slate-400">Stack Compatibility</span>
+              <span class="text-indigo-300 font-semibold">REST &bull; GraphQL &bull; SQL</span>
+            </div>
+          </article>
+
+          <article class="reveal bento-card lg:col-span-7 p-6 sm:p-8 cursor-pointer solution-card" data-solution="documents">
+            <div class="bento-inner">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300 mb-3">
+                  <i data-lucide="scan-text" class="w-4 h-4"></i> Applied AI &amp; Parsing
+                </span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Document &amp; Intake Intelligence</h3>
+                <p class="text-sm text-slate-300 leading-relaxed mb-5">
+                  Extract structured, validated records from PDFs, vendor invoices, contracts, and intake forms—with confidence thresholds that flag edge cases for human sign-off.
+                </p>
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
+                  Inspect Blueprint <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+              <div class="rounded-xl border border-slate-800/90 bg-slate-950/75 p-4 space-y-2 text-xs font-mono">
+                <div class="text-slate-400">// Confidence Gate</div>
+                <div class="text-cyan-300">if (score &gt;= 0.96) pushToERP();</div>
+                <div class="text-amber-300">else routeHumanReview(doc);</div>
+                <div class="pt-2 border-t border-slate-800/80 text-emerald-400 font-sans font-semibold">
+                  Human-in-the-loop by design
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive ROI & Income Potential Calculator -->
+    <section id="roi-calculator" class="py-20 sm:py-28 border-t border-slate-800/60 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-2xl mb-12">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300 mb-3">Income Potential Simulator</p>
+          <h2 class="section-title font-bold text-white mb-4">Model your automation ROI before writing a line of code.</h2>
+          <p class="text-slate-300 text-base">
+            Adjust your team's manual workload and hourly cost to estimate annual reclaimed capacity and net income lift.
+          </p>
+        </div>
+
+        <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-6 bento-card p-6 sm:p-8 space-y-6">
+            <div>
+              <div class="flex justify-between text-sm mb-2">
+                <label for="calc-team" class="font-medium text-slate-200">Team Members Impacted</label>
+                <span id="val-team" class="font-display font-semibold text-cyan-300">8 people</span>
+              </div>
+              <input id="calc-team" type="range" min="1" max="50" value="8" class="cygnus-range" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-2">
+                <label for="calc-hours" class="font-medium text-slate-200">Manual Repetitive Hours / Person / Week</label>
+                <span id="val-hours" class="font-display font-semibold text-cyan-300">10 hrs</span>
+              </div>
+              <input id="calc-hours" type="range" min="2" max="35" value="10" class="cygnus-range" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-2">
+                <label for="calc-rate" class="font-medium text-slate-200">Loaded Hourly Cost (USD)</label>
+                <span id="val-rate" class="font-display font-semibold text-cyan-300">$55/hr</span>
+              </div>
+              <input id="calc-rate" type="range" min="25" max="200" step="5" value="55" class="cygnus-range" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-2">
+                <label for="calc-capture" class="font-medium text-slate-200">Automation Capture Rate</label>
+                <span id="val-capture" class="font-display font-semibold text-emerald-300">65%</span>
+              </div>
+              <input id="calc-capture" type="range" min="35" max="85" step="5" value="65" class="cygnus-range" />
+            </div>
+
+            <div>
+              <span class="block text-sm font-medium text-slate-200 mb-2.5">Revenue Cycle Uplift Scenario</span>
+              <div class="grid grid-cols-3 gap-2.5">
+                <label class="uplift-option rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-center cursor-pointer transition-all">
+                  <input type="radio" name="uplift" value="0.1" class="sr-only" />
+                  <span class="block text-xs font-semibold text-white">Conservative</span>
+                  <span class="block text-[11px] text-slate-400">+10% lift</span>
+                </label>
+                <label class="uplift-option rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-center cursor-pointer transition-all">
+                  <input type="radio" name="uplift" value="0.25" class="sr-only" checked />
+                  <span class="block text-xs font-semibold text-white">Balanced</span>
+                  <span class="block text-[11px] text-slate-400">+25% lift</span>
+                </label>
+                <label class="uplift-option rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-center cursor-pointer transition-all">
+                  <input type="radio" name="uplift" value="0.45" class="sr-only" />
+                  <span class="block text-xs font-semibold text-white">High-Velocity</span>
+                  <span class="block text-[11px] text-slate-400">+45% lift</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bento-card p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-indigo-950/50">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Projected Annual Impact</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Live Estimate</span>
+              </div>
+
+              <div class="mb-6">
+                <div class="text-sm text-slate-400 mb-1">Total Annual Income Potential</div>
+                <div id="out-total" class="font-display font-bold text-4xl sm:text-5xl gradient-text">$186,810</div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8">
+                <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3.5">
+                  <div class="text-xs text-slate-400">Direct Cost Saved</div>
+                  <div id="out-savings" class="font-display font-bold text-lg text-cyan-300 mt-1">$149,448</div>
+                </div>
+                <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3.5">
+                  <div class="text-xs text-slate-400">Hours Reclaimed</div>
+                  <div id="out-hours" class="font-display font-bold text-lg text-white mt-1">2,704 hrs</div>
+                </div>
+                <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 p-3.5">
+                  <div class="text-xs text-slate-400">Est. Payback</div>
+                  <div id="out-payback" class="font-display font-bold text-lg text-emerald-300 mt-1">~5 weeks</div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs text-slate-300 mb-1">
+                    <span>Current Annual Manual Drag</span>
+                    <span id="bar-manual-label" class="font-mono">$229,920</span>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="bar-manual" class="h-full bg-slate-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs text-slate-300 mb-1">
+                    <span>Remaining Manual Cost (Post-Cygnus)</span>
+                    <span id="bar-after-label" class="font-mono text-cyan-300">$80,472</span>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="bar-after" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 35%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+              <p class="text-xs text-slate-400">Want a line-by-line audit of your actual workflows?</p>
+              <a href="#contact" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+                Lock In This Audit <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Step Delivery Process -->
+    <section id="process" class="py-20 sm:py-28 border-t border-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-2xl mb-12">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300 mb-3">How We Ship</p>
+          <h2 class="section-title font-bold text-white">From bottleneck audit to production in weeks.</h2>
+        </div>
+
+        <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-2.5" role="tablist" aria-label="Delivery process steps">
+            <button type="button" data-step="0" class="process-step-btn w-full text-left p-4 rounded-2xl border border-cyan-400/40 bg-cyan-950/25 transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-semibold text-white">01. Signal &amp; Margin Audit</span>
+                <span class="text-xs font-mono text-cyan-300">Week 1</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Shadow workflows, quantify hours, and rank ROI.</p>
+            </button>
+
+            <button type="button" data-step="1" class="process-step-btn w-full text-left p-4 rounded-2xl border border-slate-800/80 bg-slate-900/40 hover:border-slate-700 transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-semibold text-white">02. Architecture Blueprint</span>
+                <span class="text-xs font-mono text-slate-400">Week 2</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Define APIs, fallback rules, and human-in-the-loop gates.</p>
+            </button>
+
+            <button type="button" data-step="2" class="process-step-btn w-full text-left p-4 rounded-2xl border border-slate-800/80 bg-slate-900/40 hover:border-slate-700 transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-semibold text-white">03. Build &amp; Harden</span>
+                <span class="text-xs font-mono text-slate-400">Weeks 3–5</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Ship tested integrations with logging, retries, and alerts.</p>
+            </button>
+
+            <button type="button" data-step="3" class="process-step-btn w-full text-left p-4 rounded-2xl border border-slate-800/80 bg-slate-900/40 hover:border-slate-700 transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-semibold text-white">04. Measure &amp; Compound</span>
+                <span class="text-xs font-mono text-slate-400">Ongoing</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Track hours saved and expand to the next highest-ROI lever.</p>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bento-card p-6 sm:p-8 flex flex-col justify-center">
+            <div id="process-detail-badge" class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-xs font-medium mb-4">
+              Phase 01 &bull; Discovery
+            </div>
+            <h3 id="process-detail-title" class="font-display font-bold text-2xl text-white mb-3">Signal &amp; Margin Audit</h3>
+            <p id="process-detail-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+              We interview your operators, inspect your current software stack, and measure where hours and revenue are leaking. You receive a prioritized automation roadmap ranked by payback speed—even if the right answer is "don't automate this yet."
+            </p>
+            <ul id="process-detail-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200">
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>Time-motion workflow map</span></li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>API &amp; data readiness check</span></li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>Fixed-scope ROI forecast</span></li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>Zero-obligation go/no-go</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / CTA Section -->
+    <section id="contact" class="py-20 sm:py-28 border-t border-slate-800/60">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal bento-card p-6 sm:p-10">
+          <div class="text-center max-w-xl mx-auto mb-8">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300 mb-2">Start With Clarity</p>
+            <h2 class="section-title font-bold text-white mb-3">Ready to unlock your next margin leap?</h2>
+            <p class="text-sm sm:text-base text-slate-300">
+              Tell us where your team loses time or deals. We'll respond within one business day with a pragmatic assessment.
+            </p>
+          </div>
+
+          <form id="contact-form" class="space-y-4">
+            <!-- Replace YOUR_WEB3FORMS_ACCESS_KEY with your key from https://web3forms.com/ -->
+            <input type="hidden" name="access_key" value="ece79be4-5349-44e8-a2f8-128a8be67c95" />
+            <input type="hidden" name="subject" value="New Automation Audit Request — Cygnus Software Solutions" />
+            <input type="hidden" name="from_name" value="Cygnus Software Solutions Website" />
+            <input type="checkbox" name="botcheck" class="hidden" style="display: none;" tabindex="-1" autocomplete="off" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="c-name" class="block text-xs font-medium text-slate-300 mb-1.5">Full Name</label>
+                <input id="c-name" name="name" type="text" required placeholder="Alex Rivera" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label for="c-email" class="block text-xs font-medium text-slate-300 mb-1.5">Work Email</label>
+                <input id="c-email" name="email" type="email" required placeholder="alex@company.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="c-company" class="block text-xs font-medium text-slate-300 mb-1.5">Company</label>
+                <input id="c-company" name="company" type="text" placeholder="Northstar Logistics" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label for="c-focus" class="block text-xs font-medium text-slate-300 mb-1.5">Primary Bottleneck</label>
+                <select id="c-focus" name="bottleneck" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400">
+                  <option value="Lead & Revenue Pipelines">Lead &amp; Revenue Pipelines</option>
+                  <option value="Back-Office & Billing">Back-Office &amp; Billing Ops</option>
+                  <option value="Legacy API Integration">Legacy API Integration</option>
+                  <option value="Document Processing">Document &amp; Intake Intelligence</option>
+                  <option value="Full Workflow Audit">Full Workflow Audit</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="c-notes" class="block text-xs font-medium text-slate-300 mb-1.5">What workflow is slowing you down?</label>
+              <textarea id="c-notes" name="message" rows="3" placeholder="e.g., Our sales and ops teams spend 15 hours/week re-keying quotes into our billing system..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+              <span class="text-xs text-slate-400">No spam. Direct engineering conversation.</span>
+              <button id="contact-submit-btn" type="submit" class="btn-primary px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                <span id="contact-submit-label">Request Automation Audit</span>
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </form>
+
+          <div id="contact-success" class="hidden mt-6 p-4 rounded-xl border border-emerald-400/40 bg-emerald-950/35 text-emerald-200 text-sm flex items-start gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-semibold text-white">Audit request received</p>
+              <p id="contact-success-msg" class="text-xs text-emerald-200/90 mt-1"></p>
+            </div>
+          </div>
+
+          <div id="contact-error" class="hidden mt-6 p-4 rounded-xl border border-rose-400/40 bg-rose-950/35 text-rose-200 text-sm flex items-start gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-semibold text-white">Could not send request</p>
+              <p id="contact-error-msg" class="text-xs text-rose-200/90 mt-1"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-10 bg-slate-950/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2 text-slate-200 font-medium">
+        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+        <span>Cygnus Software Solutions</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="#approach" class="hover:text-cyan-300 transition-colors">Approach</a>
+        <a href="#solutions" class="hover:text-cyan-300 transition-colors">Solutions</a>
+        <a href="#roi-calculator" class="hover:text-cyan-300 transition-colors">ROI Calculator</a>
+        <a href="#process" class="hover:text-cyan-300 transition-colors">Process</a>
+        <a href="#contact" class="hover:text-cyan-300 transition-colors">Contact</a>
+      </div>
+      <div>&copy; 2026 Cygnus Software Solutions. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- Solution Blueprint Modal -->
+  <div id="solution-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-700/80 bg-[#0b1020] p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="modal-tag" class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Blueprint</span>
+          <h3 id="modal-title" class="font-display font-bold text-xl text-white mt-1">Solution Title</h3>
+        </div>
+        <button id="modal-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 mb-5">
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Typical Deliverables</div>
+        <ul id="modal-points" class="space-y-2 text-sm text-slate-200"></ul>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <span id="modal-impact" class="text-xs font-semibold text-emerald-300"></span>
+        <a id="modal-cta" href="#contact" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Scope This Build</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+
+    const progressEl = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      progressEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }, { passive: true });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isOpen = !mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden', isOpen);
+      mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.getElementById('nav-audit-btn').addEventListener('click', () => {
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('c-name').focus({ preventScroll: true });
+    });
+    document.getElementById('hero-audit-btn').addEventListener('click', () => {
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('c-name').focus({ preventScroll: true });
+    });
+
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach((el) => observer.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    const fitTabs = document.querySelectorAll('.fit-tab');
+    const panelAutomate = document.getElementById('fit-panel-automate');
+    const panelHuman = document.getElementById('fit-panel-human');
+    fitTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.fitTab;
+        fitTabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('bg-cyan-400/20', active);
+          t.classList.toggle('text-cyan-200', active);
+          t.classList.toggle('border-cyan-400/40', active);
+          t.classList.toggle('text-slate-400', !active);
+          t.classList.toggle('border-transparent', !active);
+        });
+        panelAutomate.classList.toggle('hidden', target !== 'automate');
+        panelHuman.classList.toggle('hidden', target !== 'human');
+      });
+    });
+
+    const solutionData = {
+      revenue: {
+        tag: 'Revenue Acceleration',
+        title: 'Automated Lead & Quote Pipelines',
+        desc: 'Turn slow manual quoting into an instant, accurate revenue engine. We connect your web forms, CRM, pricing rules, and e-signature tools.',
+        points: [
+          'Real-time lead enrichment & routing rules',
+          'Dynamic PDF / web quote generation from SKU & margin tables',
+          'Automated CRM stage updates and follow-up cadences',
+        ],
+        impact: 'Typical impact: +18% to 28% faster deal velocity',
+      },
+      backoffice: {
+        tag: 'Margin Protection',
+        title: 'Back-Office & Billing Ops',
+        desc: 'Eliminate end-of-month spreadsheet marathons by syncing operational events directly to your accounting and invoicing ledger.',
+        points: [
+          'Two-way sync between Stripe / bank feeds and QuickBooks / NetSuite',
+          'Automated recurring invoice generation and payment reminders',
+          'Exception alerts for mismatched POs or overdue accounts',
+        ],
+        impact: 'Typical impact: 15–30 hours/week reclaimed in finance ops',
+      },
+      apis: {
+        tag: 'Custom Software',
+        title: 'Legacy-to-Modern API Bridges',
+        desc: 'Extend the life of battle-tested internal systems by wrapping them in clean APIs, event queues, and modern web dashboards.',
+        points: [
+          'Fault-tolerant webhook listeners with dead-letter retry queues',
+          'Lightweight internal portals for approvals and overrides',
+          'Unified observability dashboard for all automated jobs',
+        ],
+        impact: 'Typical impact: Zero rip-and-replace downtime',
+      },
+      documents: {
+        tag: 'Applied AI & Parsing',
+        title: 'Document & Intake Intelligence',
+        desc: 'Convert unstructured PDFs, vendor bills, and client intake packets into validated database records with strict human-in-the-loop thresholds.',
+        points: [
+          'Schema-validated extraction with confidence scoring',
+          'One-click human review queue for low-confidence fields',
+          'Full audit trail linking extracted fields to source pages',
+        ],
+        impact: 'Typical impact: 70%+ reduction in manual data entry',
+      },
+    };
+
+    const modal = document.getElementById('solution-modal');
+    const modalTag = document.getElementById('modal-tag');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalPoints = document.getElementById('modal-points');
+    const modalImpact = document.getElementById('modal-impact');
+    const modalClose = document.getElementById('modal-close');
+    const modalCta = document.getElementById('modal-cta');
+
+    document.querySelectorAll('.solution-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const key = card.dataset.solution;
+        const item = solutionData[key];
+        if (!item) return;
+        modalTag.textContent = item.tag;
+        modalTitle.textContent = item.title;
+        modalDesc.textContent = item.desc;
+        modalImpact.textContent = item.impact;
+        modalPoints.innerHTML = item.points
+          .map((pt) => `<li class="flex items-start gap-2"><span class="text-cyan-300 mt-0.5">&bull;</span><span>${pt}</span></li>`)
+          .join('');
+        modal.classList.remove('hidden');
+      });
+    });
+
+    const closeModal = () => modal.classList.add('hidden');
+    modalClose.addEventListener('click', closeModal);
+    modalCta.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+    });
+
+    const elTeam = document.getElementById('calc-team');
+    const elHours = document.getElementById('calc-hours');
+    const elRate = document.getElementById('calc-rate');
+    const elCapture = document.getElementById('calc-capture');
+    const upliftRadios = document.querySelectorAll('input[name="uplift"]');
+
+    const fmtCurrency = (n) => '$' + Math.round(n).toLocaleString('en-US');
+
+    function updateCalculator() {
+      const team = Number(elTeam.value);
+      const hours = Number(elHours.value);
+      const rate = Number(elRate.value);
+      const capture = Number(elCapture.value) / 100;
+      const checkedUplift = document.querySelector('input[name="uplift"]:checked');
+      const upliftFactor = checkedUplift ? Number(checkedUplift.value) : 0.25;
+
+      document.getElementById('val-team').textContent = `${team} ${team === 1 ? 'person' : 'people'}`;
+      document.getElementById('val-hours').textContent = `${hours} hrs`;
+      document.getElementById('val-rate').textContent = `$${rate}/hr`;
+      document.getElementById('val-capture').textContent = `${Math.round(capture * 100)}%`;
+
+      const annualManualHours = team * hours * 52;
+      const annualManualCost = annualManualHours * rate;
+      const reclaimedHours = annualManualHours * capture;
+      const directSavings = annualManualCost * capture;
+      const revenueUplift = directSavings * upliftFactor;
+      const totalImpact = directSavings + revenueUplift;
+      const remainingCost = Math.max(0, annualManualCost - directSavings);
+
+      const weeklyImpact = Math.max(1, totalImpact / 52);
+      const paybackWeeks = Math.max(2, Math.min(26, Math.round(18000 / weeklyImpact)));
+
+      document.getElementById('out-total').textContent = fmtCurrency(totalImpact);
+      document.getElementById('out-savings').textContent = fmtCurrency(directSavings);
+      document.getElementById('out-hours').textContent = `${Math.round(reclaimedHours).toLocaleString('en-US')} hrs`;
+      document.getElementById('out-payback').textContent = `~${paybackWeeks} weeks`;
+
+      document.getElementById('bar-manual-label').textContent = fmtCurrency(annualManualCost);
+      document.getElementById('bar-after-label').textContent = fmtCurrency(remainingCost);
+      const afterPct = annualManualCost > 0 ? Math.round((remainingCost / annualManualCost) * 100) : 0;
+      document.getElementById('bar-after').style.width = `${afterPct}%`;
+    }
+
+    [elTeam, elHours, elRate, elCapture].forEach((input) => {
+      input.addEventListener('input', updateCalculator);
+    });
+    upliftRadios.forEach((radio) => {
+      radio.addEventListener('change', updateCalculator);
+    });
+    updateCalculator();
+
+    const processSteps = [
+      {
+        badge: 'Phase 01 • Discovery',
+        title: 'Signal & Margin Audit',
+        desc: 'We interview your operators, inspect your current software stack, and measure where hours and revenue are leaking. You receive a prioritized automation roadmap ranked by payback speed—even if the right answer is "don\'t automate this yet."',
+        bullets: ['Time-motion workflow map', 'API & data readiness check', 'Fixed-scope ROI forecast', 'Zero-obligation go/no-go'],
+      },
+      {
+        badge: 'Phase 02 • Architecture',
+        title: 'Architecture Blueprint',
+        desc: 'Before writing production code, we design the exact data contracts, error-handling paths, and human-in-the-loop escalation rules so your team stays in control of edge cases.',
+        bullets: ['System & webhook diagram', 'Idempotency & retry spec', 'Security & access boundaries', 'Clear acceptance criteria'],
+      },
+      {
+        badge: 'Phase 03 • Engineering',
+        title: 'Build & Harden',
+        desc: 'We build clean, maintainable services—never fragile spaghetti zaps—complete with automated test suites, structured logging, and real-time alerting.',
+        bullets: ['Production-grade code', 'Shadow-run validation', 'Operator training & docs', 'Zero-downtime cutover'],
+      },
+      {
+        badge: 'Phase 04 • Optimization',
+        title: 'Measure & Compound',
+        desc: 'Once live, we track reclaimed hours, cycle-time reductions, and financial impact against our baseline forecast—then help you compound gains into the next bottleneck.',
+        bullets: ['Live telemetry & KPI tracking', 'SLA monitoring & upkeep', 'Quarterly ROI review', 'Next-lever expansion'],
+      },
+    ];
+
+    const stepButtons = document.querySelectorAll('.process-step-btn');
+    stepButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.step);
+        const data = processSteps[idx];
+        if (!data) return;
+
+        stepButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('border-cyan-400/40', active);
+          b.classList.toggle('bg-cyan-950/25', active);
+          b.classList.toggle('border-slate-800/80', !active);
+          b.classList.toggle('bg-slate-900/40', !active);
+        });
+
+        document.getElementById('process-detail-badge').textContent = data.badge;
+        document.getElementById('process-detail-title').textContent = data.title;
+        document.getElementById('process-detail-desc').textContent = data.desc;
+        document.getElementById('process-detail-list').innerHTML = data.bullets
+          .map((item) => `<li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${item}</span></li>`)
+          .join('');
+        if (window.lucide) lucide.createIcons();
+      });
+    });
+
+    const contactForm = document.getElementById('contact-form');
+    const contactSuccess = document.getElementById('contact-success');
+    const contactSuccessMsg = document.getElementById('contact-success-msg');
+    const contactError = document.getElementById('contact-error');
+    const contactErrorMsg = document.getElementById('contact-error-msg');
+    const contactSubmitBtn = document.getElementById('contact-submit-btn');
+    const contactSubmitLabel = document.getElementById('contact-submit-label');
+
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      contactSuccess.classList.add('hidden');
+      contactError.classList.add('hidden');
+
+      const formData = new FormData(contactForm);
+      const accessKey = String(formData.get('access_key') || '').trim();
+      const name = document.getElementById('c-name').value.trim();
+      const email = document.getElementById('c-email').value.trim();
+      const focus = document.getElementById('c-focus').value;
+
+      if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+        contactErrorMsg.textContent = 'Web3Forms access key is not configured yet. Replace YOUR_WEB3FORMS_ACCESS_KEY in the HTML form with your key from web3forms.com.';
+        contactError.classList.remove('hidden');
+        return;
+      }
+
+      contactSubmitBtn.disabled = true;
+      contactSubmitLabel.textContent = 'Sending...';
+
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify(Object.fromEntries(formData)),
+        });
+        const result = await response.json();
+        if (response.ok && result.success) {
+          contactSuccessMsg.textContent = `Thanks, ${name || 'there'}. Your ${focus} inquiry for ${email} has been sent—we will follow up within one business day.`;
+          contactSuccess.classList.remove('hidden');
+          contactForm.reset();
+        } else {
+          contactErrorMsg.textContent = result.message || 'Submission failed. Please verify your Web3Forms access key and try again.';
+          contactError.classList.remove('hidden');
+        }
+      } catch (err) {
+        contactErrorMsg.textContent = 'Network error while submitting the form. Please try again in a moment.';
+        contactError.classList.remove('hidden');
+      } finally {
+        contactSubmitBtn.disabled = false;
+        contactSubmitLabel.textContent = 'Request Automation Audit';
+      }
+    });
+
+    (function initThreeScene() {
+      if (!window.THREE) return;
+      const canvas = document.getElementById('cygnus-canvas');
+      const hero = document.getElementById('hero');
+      if (!canvas || !hero) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
+      camera.position.set(0, 0, 14);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const cygnusNodes = [
+        new THREE.Vector3(1.8, 3.4, 0.4),
+        new THREE.Vector3(2.2, 0.9, 0.8),
+        new THREE.Vector3(2.7, -2.6, -0.3),
+        new THREE.Vector3(-0.9, 1.3, 1.1),
+        new THREE.Vector3(5.1, 0.3, -0.6),
+        new THREE.Vector3(-2.6, 2.2, 0.2),
+        new THREE.Vector3(6.6, -0.8, -1.1),
+      ];
+
+      const particleCount = 420;
+      const positions = new Float32Array(particleCount * 3);
+      const constellationPositions = new Float32Array(particleCount * 3);
+      const streamPositions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+
+      const cCyan = new THREE.Color('#22d3ee');
+      const cIndigo = new THREE.Color('#6366f1');
+      const cEmerald = new THREE.Color('#10b981');
+
+      for (let i = 0; i < particleCount; i++) {
+        const anchor = cygnusNodes[i % cygnusNodes.length];
+        const spread = i < 120 ? 1.1 : 5.5;
+        const cx = anchor.x + (Math.random() - 0.5) * spread;
+        const cy = anchor.y + (Math.random() - 0.5) * spread;
+        const cz = anchor.z + (Math.random() - 0.5) * spread;
+        constellationPositions[i * 3] = cx;
+        constellationPositions[i * 3 + 1] = cy;
+        constellationPositions[i * 3 + 2] = cz;
+
+        const t = (i / particleCount) * Math.PI * 6;
+        const sx = (i / particleCount - 0.5) * 16 + 1.5;
+        const sy = Math.sin(t) * 2.1 + (Math.random() - 0.5) * 0.45;
+        const sz = Math.cos(t) * 2.1 + (Math.random() - 0.5) * 0.45;
+        streamPositions[i * 3] = sx;
+        streamPositions[i * 3 + 1] = sy;
+        streamPositions[i * 3 + 2] = sz;
+
+        positions[i * 3] = cx;
+        positions[i * 3 + 1] = cy;
+        positions[i * 3 + 2] = cz;
+
+        const pick = i % 5 === 0 ? cEmerald : i % 2 === 0 ? cCyan : cIndigo;
+        colors[i * 3] = pick.r;
+        colors[i * 3 + 1] = pick.g;
+        colors[i * 3 + 2] = pick.b;
+      }
+
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const particleMat = new THREE.PointsMaterial({
+        size: 0.085,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.88,
+      });
+      const particles = new THREE.Points(particleGeo, particleMat);
+      group.add(particles);
+
+      const starGeo = new THREE.SphereGeometry(0.11, 16, 16);
+      const starMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
+      cygnusNodes.forEach((pos) => {
+        const star = new THREE.Mesh(starGeo, starMat);
+        star.position.copy(pos);
+        group.add(star);
+      });
+
+      const edgePairs = [
+        [0, 1], [1, 2],
+        [5, 3], [3, 1], [1, 4], [4, 6],
+      ];
+      const linePositions = [];
+      edgePairs.forEach(([a, b]) => {
+        linePositions.push(
+          cygnusNodes[a].x, cygnusNodes[a].y, cygnusNodes[a].z,
+          cygnusNodes[b].x, cygnusNodes[b].y, cygnusNodes[b].z
+        );
+      });
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.35,
+      });
+      const lines = new THREE.LineSegments(lineGeo, lineMat);
+      group.add(lines);
+
+      let mode = 'constellation';
+      let isPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let targetMouseX = 0;
+      let targetMouseY = 0;
+      let rafId = null;
+
+      function resize() {
+        const width = hero.clientWidth || window.innerWidth;
+        const height = hero.clientHeight || window.innerHeight;
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        group.position.x = width >= 1024 ? 1.4 : 0;
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      window.addEventListener('pointermove', (e) => {
+        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.55;
+        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 0.35;
+      }, { passive: true });
+
+      const modeBtns = document.querySelectorAll('.scene-mode-btn');
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.sceneMode;
+          modeBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-cyan-400/20', active);
+            b.classList.toggle('text-cyan-200', active);
+            b.classList.toggle('border-cyan-400/40', active);
+            b.classList.toggle('text-slate-300', !active);
+            b.classList.toggle('border-transparent', !active);
+          });
+          lines.visible = mode === 'constellation';
+        });
+      });
+
+      const toggleMotionBtn = document.getElementById('toggle-motion-btn');
+      toggleMotionBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        toggleMotionBtn.innerHTML = isPaused
+          ? '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Resume</span>'
+          : '<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pause</span>';
+        if (window.lucide) lucide.createIcons();
+      });
+
+      let clock = 0;
+      function animate() {
+        rafId = requestAnimationFrame(animate);
+        if (!isPaused) {
+          clock += 0.008;
+          group.rotation.y += (targetMouseX - group.rotation.y) * 0.04 + Math.sin(clock * 0.5) * 0.0012;
+          group.rotation.x += (-targetMouseY - group.rotation.x) * 0.04;
+
+          const posAttr = particleGeo.getAttribute('position');
+          const targetArr = mode === 'constellation' ? constellationPositions : streamPositions;
+          for (let i = 0; i < particleCount; i++) {
+            const idx = i * 3;
+            posAttr.array[idx] += (targetArr[idx] - posAttr.array[idx]) * 0.045;
+            posAttr.array[idx + 1] += (targetArr[idx + 1] + Math.sin(clock * 1.5 + i) * 0.015 - posAttr.array[idx + 1]) * 0.045;
+            posAttr.array[idx + 2] += (targetArr[idx + 2] - posAttr.array[idx + 2]) * 0.045;
+          }
+          posAttr.needsUpdate = true;
+        }
+        renderer.render(scene, camera);
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      animate();
+    })();
+  </script>
+</body>
+</html>
